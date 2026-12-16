@@ -19,7 +19,7 @@
     --success: #059669;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
   header {
     background: var(--primary); color: #fff; padding: 14px 16px;
     position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
@@ -71,12 +71,14 @@
   .btn-outline {
     background: #fff; color: var(--primary); border: 1px solid var(--primary);
   }
-  .pill-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
-  .pill {
-    padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
-    background: #fff; font-size: 12px; font-weight: 600; white-space: nowrap;
+  .btn-danger-outline {
+    background: #fff; color: var(--danger); border: 1px solid var(--danger);
   }
-  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .toast {
+    display: none; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+    padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 12px;
+  }
+  .toast.show { display: block; }
 </style>
 </head>
 <body>
@@ -87,6 +89,8 @@
 </header>
 
 <div class="container">
+  <div id="statusToast" class="toast"></div>
+
   <!-- PAGE 1: SLIP GAJI & BUDGET -->
   <div id="page-gaji" class="page active">
     <div class="card">
@@ -214,7 +218,7 @@
           </div>
         </div>
       </div>
-      <button class="btn btn-outline" style="margin-top:14px;" onclick="resetAllData()">Reset ke Data Awal Spreadsheet</button>
+      <button id="btnReset" class="btn btn-danger-outline" style="margin-top:14px;" onclick="resetAllData()">Reset ke Data Awal Spreadsheet</button>
     </div>
   </div>
 </div>
@@ -237,19 +241,19 @@ const SHIFT_RULES = {
 };
 
 const DEFAULT_MONTHS = [
-  { id: "des26", name: "Desember 2026", lembur: 73, hadir: 26, premi: 3, mingguan: 5 },
-  { id: "jan27", name: "Januari 2027",  lembur: 64, hadir: 24, premi: 4, mingguan: 5 },
-  { id: "feb27", name: "Februari 2027", lembur: 69.5, hadir: 25, premi: 3, mingguan: 5 },
-  { id: "mar27", name: "Maret 2027",    lembur: 51.5, hadir: 21, premi: 3, mingguan: 5 },
-  { id: "apr27", name: "April 2027",    lembur: 75, hadir: 26, premi: 3, mingguan: 5 },
-  { id: "mei27", name: "Mei 2027",      lembur: 57.5, hadir: 21, premi: 3, mingguan: 5 },
-  { id: "jun27", name: "Juni 2027",     lembur: 72.5, hadir: 27, premi: 3, mingguan: 5 },
-  { id: "jul27", name: "Juli 2027",     lembur: 88, hadir: 27, premi: 3, mingguan: 5 },
-  { id: "agu27", name: "Agustus 2027",  lembur: 88.5, hadir: 26, premi: 3, mingguan: 5 },
-  { id: "sep27", name: "September 2027",lembur: 93.5, hadir: 28, premi: 3, mingguan: 5 },
-  { id: "okt27", name: "Oktober 2027",  lembur: 69, hadir: 26, premi: 3, mingguan: 5 },
-  { id: "nov27", name: "November 2027", lembur: 94, hadir: 27, premi: 3, mingguan: 5 },
-  { id: "des27", name: "Desember 2027", lembur: 65, hadir: 26, premi: 3, mingguan: 5 }
+  { id: "des26", name: "Desember 2026", year: 2026, monthIndex: 11, lembur: 73, hadir: 26, premi: 3, mingguan: 5 },
+  { id: "jan27", name: "Januari 2027",  year: 2027, monthIndex: 0,  lembur: 64, hadir: 24, premi: 4, mingguan: 5 },
+  { id: "feb27", name: "Februari 2027", year: 2027, monthIndex: 1,  lembur: 69.5, hadir: 25, premi: 3, mingguan: 5 },
+  { id: "mar27", name: "Maret 2027",    year: 2027, monthIndex: 2,  lembur: 51.5, hadir: 21, premi: 3, mingguan: 5 },
+  { id: "apr27", name: "April 2027",    year: 2027, monthIndex: 3,  lembur: 75, hadir: 26, premi: 3, mingguan: 5 },
+  { id: "mei27", name: "Mei 2027",      year: 2027, monthIndex: 4,  lembur: 57.5, hadir: 21, premi: 3, mingguan: 5 },
+  { id: "jun27", name: "Juni 2027",     year: 2027, monthIndex: 5,  lembur: 72.5, hadir: 27, premi: 3, mingguan: 5 },
+  { id: "jul27", name: "Juli 2027",     year: 2027, monthIndex: 6,  lembur: 88, hadir: 27, premi: 3, mingguan: 5 },
+  { id: "agu27", name: "Agustus 2027",  year: 2027, monthIndex: 7,  lembur: 88.5, hadir: 26, premi: 3, mingguan: 5 },
+  { id: "sep27", name: "September 2027",year: 2027, monthIndex: 8,  lembur: 93.5, hadir: 28, premi: 3, mingguan: 5 },
+  { id: "okt27", name: "Oktober 2027",  year: 2027, monthIndex: 9,  lembur: 69, hadir: 26, premi: 3, mingguan: 5 },
+  { id: "nov27", name: "November 2027", year: 2027, monthIndex: 10, lembur: 94, hadir: 27, premi: 3, mingguan: 5 },
+  { id: "des27", name: "Desember 2027", year: 2027, monthIndex: 11, lembur: 65, hadir: 26, premi: 3, mingguan: 5 }
 ];
 
 const DEFAULT_CFG = {
@@ -267,18 +271,38 @@ let state = JSON.parse(localStorage.getItem("shiftGajiState_v1")) || {
   dailyShifts: {}
 };
 
+let resetArmed = false;
+let toastTimer = null;
+
+function showToast(msg) {
+  const el = document.getElementById("statusToast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+}
+
+function getDaysInMonth(year, monthIndex) {
+  return new Date(year, monthIndex + 1, 0).getDate();
+}
+
+function getDayNameId(year, monthIndex, day) {
+  const names = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  return names[new Date(year, monthIndex, day).getDay()];
+}
+
 function initDefaultMonths() {
   DEFAULT_MONTHS.forEach(m => {
     if (!state.months[m.id]) {
       state.months[m.id] = { ...m, pulsa: 0, anak: 0, sampah: 0, ortu: 0 };
     }
     if (!state.dailyShifts[m.id]) {
+      const totalDays = getDaysInMonth(m.year, m.monthIndex);
       const days = [];
-      const dayNames = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
-      for (let i = 1; i <= 31; i++) {
-        const dName = dayNames[(i - 1) % 7];
+      for (let i = 1; i <= totalDays; i++) {
+        const dName = getDayNameId(m.year, m.monthIndex, i);
         const defCode = dName === "Minggu" ? "0" : (dName === "Sabtu" ? "S" : "1");
-        days.push({ tgl: "Hari ke-" + i, hari: dName, code: defCode });
+        days.push({ tgl: "Tgl " + i, hari: dName, code: defCode });
       }
       state.dailyShifts[m.id] = days;
     }
@@ -321,6 +345,7 @@ function saveConfig() {
   state.cfg.transport = parseFloat(document.getElementById("cfgTransport").value) || 0;
   saveState();
   recalc();
+  showToast("Master tarif tersimpan.");
 }
 
 function changeMonth() {
@@ -439,7 +464,7 @@ function applyShiftToSalary() {
   document.getElementById("inHadir").value = sumHadir;
   recalc();
   switchTab("gaji", document.querySelectorAll(".tab-btn")[0]);
-  alert("Berhasil! Total lembur (" + sumLembur + " jam) dan hadir (" + sumHadir + " hari) sudah diterapkan.");
+  showToast("Diterapkan: " + sumLembur + " jam lembur & " + sumHadir + " hari hadir.");
 }
 
 function switchTab(tabName, btn) {
@@ -450,10 +475,18 @@ function switchTab(tabName, btn) {
 }
 
 function resetAllData() {
-  if (confirm("Reset semua data kembali ke angka awal spreadsheet?")) {
-    localStorage.removeItem("shiftGajiState_v1");
-    location.reload();
+  const btn = document.getElementById("btnReset");
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = "Klik Sekali Lagi untuk Reset Semua Data";
+    setTimeout(() => {
+      resetArmed = false;
+      btn.textContent = "Reset ke Data Awal Spreadsheet";
+    }, 4000);
+    return;
   }
+  localStorage.removeItem("shiftGajiState_v1");
+  location.reload();
 }
 
 initDefaultMonths();
